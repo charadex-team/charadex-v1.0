@@ -62,6 +62,28 @@ document.addEventListener("DOMContentLoaded", async () => {
               );
               console.log('Post character added...');
             }
+            // also, let's make sure the post has media replaced.
+            if (post.media) {
+              let media = post.media.split(/\r?\n/)
+              media.forEach((url,ix) => {
+                let mediaId = getVideoId(url);
+                if (mediaId.service == 'youtube') {
+                  html = `<div style="position: relative; height: 100px; border-radius: 10px; overflow: hidden;">
+                              <iframe width="200" height="300"
+                                  src="https://www.youtube.com/embed/${mediaId.id}?controls=0" frameborder="0" style="position: absolute; top: -100px;"></iframe>
+                              </div>`;
+                } else {
+                  let extension = url.split('.').pop();
+                  html = `<audio controls>
+                            <source src="${url}" type="audio/${extension}">
+                            ${url}
+                          </audio>`;
+                }
+                if (post.content.includes("🎵🎵🎵")) {
+                  post.content.replace("🎵🎵🎵", html);
+                }
+              });
+            }
           });
 
           // Adjustments to posts
